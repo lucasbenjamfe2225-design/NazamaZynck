@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NazamaZynck — Anime Social & Duo Streaks</title>
+  <meta name="theme-color" content="#140c1f" />
+  <style>
+    :root {
+      --bg-1: #120b1e;
+      --bg-2: #241033;
+      --pink: #f472b6;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --glass: rgba(255, 255, 255, 0.06);
+      --glass-strong: rgba(25, 16, 42, 0.72);
+      --border: rgba(244, 114, 182, 0.22);
+      --text: #fdf4ff;
+      --muted: #cbb6d9;
+      --green: #34d399;
+    }
+    body.theme-sunset {
+      --bg-1: #1a0b16;
+      --bg-2: #381226;
+      --pink: #fb7185;
+      --rose: #fda4af;
+      --violet: #f472b6;
+      --border: rgba(251, 113, 133, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: radial-gradient(circle at 15% 15%, rgba(244,114,182,0.22), transparent 45%),
+                  radial-gradient(circle at 85% 80%, rgba(167,139,250,0.22), transparent 50%),
+                  linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      color: var(--text); min-height: 100vh; padding-bottom: 105px; overflow-x: hidden;
+      transition: background 0.5s ease;
+    }
+    /* Orbes de luz ambientales propios */
+    .ambient-orb {
+      position: fixed; border-radius: 50%; filter: blur(65px); pointer-events: none; z-index: 0; opacity: 0.45;
+      animation: drift 9s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 220px; height: 220px; background: #ec4899; top: 8%; left: -60px; }
+    .orb-2 { width: 250px; height: 250px; background: #8b5cf6; bottom: 12%; right: -70px; animation-delay: -4s; }
+    @keyframes drift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(25px, -30px) scale(1.12); } }
+
+    header {
+      position: sticky; top: 0; z-index: 40;
+      padding: 16px 18px 10px; display: flex; justify-content: space-between; align-items: center;
+      backdrop-filter: blur(14px);
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--pink), var(--violet));
+      display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+      box-shadow: 0 6px 20px rgba(244,114,182,0.4);
+    }
+    .logo { font-size: 1.3rem; font-weight: 900; letter-spacing: -0.4px; }
+    .ver-tag { font-size: 0.68rem; color: var(--muted); display: block; margin-top: -2px; }
+    .top-pills { display: flex; gap: 8px; }
+    .icon-pill {
+      width: 38px; height: 38px; border-radius: 13px; background: var(--glass);
+      border: 1px solid var(--border); color: var(--text); display: flex; align-items: center;
+      justify-content: center; font-size: 1rem; cursor: pointer; backdrop-filter: blur(10px);
+    }
+    .icon-pill:active { transform: scale(0.93); }
+
+    main { position: relative; z-index: 10; max-width: 500px; margin: 0 auto; padding: 8px 16px; }
+    .screen { display: none; flex-direction: column; gap: 14px; animation: fadeIn 0.25s ease; }
+    .screen.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Glass Cards */
+    .glass-card {
+      background: var(--glass-strong); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 24px; padding: 15px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Continue Watching Hero Card */
+    .continue-card {
+      display: flex; align-items: center; gap: 13px;
+      background: linear-gradient(135deg, rgba(244,114,182,0.18), rgba(139,92,246,0.18));
+      border: 1px solid rgba(244,114,182,0.38); border-radius: 26px; padding: 14px;
+    }
+    .continue-poster {
+      width: 64px; height: 86px; border-radius: 16px; overflow: hidden; flex-shrink: 0;
+      background: linear-gradient(135deg, #be185d, #6d28d9); display: flex; align-items: center;
+      justify-content: center; font-weight: 900; font-size: 1.2rem; box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+    }
+    .continue-poster img { width: 100%; height: 100%; object-fit: cover; }
+    .continue-info { flex: 1; min-width: 0; }
+    .continue-tag { font-size: 0.7rem; font-weight: 800; color: var(--pink); text-transform: uppercase; letter-spacing: 0.5px; }
+    .continue-title { font-size: 1.02rem; font-weight: 900; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .continue-sub { font-size: 0.76rem; color: var(--muted); }
+    .play-pill {
+      background: #fff; color: #190d29; border: none; border-radius: 999px;
+      padding: 10px 16px; font-weight: 900; font-size: 0.82rem; cursor: pointer;
+      display: flex; align-items: center; gap: 5px; box-shadow: 0 6px 18px rgba(255,255,255,0.22);
+    }
+    .play-pill:active { transform: scale(0.95); }
+
+    /* Compact List Rows */
+    .anime-item {
+      display: flex; align-items: center; gap: 12px; padding: 11px 13px;
+      background: var(--glass); border: 1px solid rgba(255,255,255,0.07); border-radius: 20px;
+    }
+    .mini-poster {
+      width: 46px; height: 46px; border-radius: 13px; overflow: hidden; flex-shrink: 0;
+      background: linear-gradient(135deg, #db2777, #7c3aed); display: flex; align-items: center;
+      justify-content: center; font-weight: 900; font-size: 0.95rem;
+    }
+    .mini-poster img { width: 100%; height: 100%; object-fit: cover; }
+    .item-mid { flex: 1; min-width: 0; }
+    .item-name { font-weight: 800; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-status { font-size: 0.74rem; color: var(--green); display: flex; align-items: center; gap: 5px; margin-top: 2px; font-weight: 600; }
+    .item-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .time-pill { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+
+    /* Friends Live Strip */
+    .live-row { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+    .live-row::-webkit-scrollbar { display: none; }
+    .friend-pill {
+      min-width: 155px; background: var(--glass); border: 1px solid var(--border);
+      border-radius: 18px; padding: 10px 12px;
+    }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); margin-right: 5px; }
+
+    /* Invite Banner */
+    .invite-box {
+      background: linear-gradient(135deg, rgba(244,114,182,0.22), rgba(167,139,250,0.18));
+      border: 1px solid rgba(244,114,182,0.45); border-radius: 20px; padding: 13px 14px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+
+    /* Buttons & Inputs */
+    .btn { border: none; border-radius: 14px; padding: 9px 14px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+    .btn:active { transform: scale(0.96); }
+    .btn-pink { background: linear-gradient(90deg, var(--pink), var(--violet)); color: #fff; flex: 1; }
+    .btn-soft { background: rgba(255,255,255,0.1); color: var(--text); }
+    .mini-act {
+      background: rgba(244,114,182,0.22); border: 1px solid rgba(244,114,182,0.4);
+      color: #fbcfe8; border-radius: 10px; padding: 4px 9px; font-size: 0.73rem; font-weight: 800; cursor: pointer;
+    }
+
+    /* Duo Chat */
+    .chat-box {
+      background: rgba(10, 6, 18, 0.55); border-radius: 18px; padding: 11px;
+      height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+    }
+    .msg { padding: 9px 12px; border-radius: 16px; font-size: 0.84rem; max-width: 82%; line-height: 1.35; }
+    .msg.them { background: rgba(255,255,255,0.09); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg.me { background: linear-gradient(90deg, var(--pink), var(--violet)); align-self: flex-end; border-bottom-right-radius: 4px; }
+    .msg small { display: block; font-size: 0.67rem; opacity: 0.78; margin-bottom: 2px; font-weight: 700; }
+    .emoji-bar { display: flex; gap: 7px; }
+    .emoji-btn {
+      flex: 1; background: var(--glass); border: 1px solid var(--border); border-radius: 14px;
+      padding: 8px 0; font-size: 1.25rem; cursor: pointer;
+    }
+    .input-row { display: flex; gap: 8px; }
+    input[type="text"] {
+      flex: 1; background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: #fff;
+      padding: 11px 14px; border-radius: 15px; font-size: 0.88rem; outline: none;
+    }
+
+    /* Floating Dock Nav (Estilo cápsula flotante) */
+    .dock-wrap {
+      position: fixed; bottom: 16px; left: 16px; right: 16px; z-index: 50;
+      display: flex; justify-content: center; pointer-events: none;
+    }
+    .dock {
+      pointer-events: auto; width: 100%; max-width: 440px;
+      background: rgba(24, 14, 38, 0.82); backdrop-filter: blur(22px);
+      border: 1px solid rgba(244,114,182,0.32); border-radius: 28px;
+      padding: 8px 10px; display: flex; justify-content: space-around;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.48);
+    }
+    .dock-btn {
+      background: none; border: none; color: var(--muted); flex: 1;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 6px 4px; border-radius: 18px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dock-btn.active {
+      color: #fff; background: linear-gradient(135deg, rgba(244,114,182,0.28), rgba(167,139,250,0.24));
+    }
+    .dock-ico { font-size: 1.2rem; }
+
+    /* Floating Emojis */
+    .floating-emoji {
+      position: fixed; bottom: 95px; font-size: 2.2rem; pointer-events: none; z-index: 999;
+      animation: floatUp 1.8s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.7); opacity: 1; }
+      100% { transform: translateY(-430px) scale(1.4) rotate(15deg); opacity: 0; }
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(8,4,15,0.85); backdrop-filter: blur(8px);
+      z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .poster-card {
+      width: 100%; max-width: 340px; border-radius: 28px; padding: 24px 20px;
+      background: linear-gradient(155deg, #2a103c, #170d2b);
+      border: 2px solid rgba(244,114,182,0.55); text-align: center;
+      box-shadow: 0 20px 50px rgba(244,114,182,0.3); display: flex; flex-direction: column; gap: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="ambient-orb orb-1"></div>
+<div class="ambient-orb orb-2"></div>
+
+<header>
+  <div class="brand-wrap">
+    <div class="brand-icon">⚡</div>
+    <div>
+      <div class="logo">NazamaZynck</div>
+      <span class="ver-tag">v2.0 • Duo Social Edition</span>
+    </div>
+  </div>
+  <div class="top-pills">
+    <button class="icon-pill" onclick="toggleTheme()" title="Cambiar tono rosita">🎨</button>
+    <button class="icon-pill" onclick="openShareCard()" title="TikTok Card">📸</button>
+  </div>
+</header>
+
+<main>
+  <!-- PANTALLA 1: INICIO (FEED & CONTINUAR VIENDO) -->
+  <section class="screen active" id="scr-home">
+    <!-- Tarjeta Principal Continue Watching -->
+    <div class="continue-card" id="continueHero">
+      <div class="continue-poster" id="heroPoster">JK</div>
+      <div class="continue-info">
+        <div class="continue-tag" id="heroTag">Continuar viendo • Dúo</div>
+        <div class="continue-title" id="heroTitle">Jujutsu Kaisen</div>
+        <div class="continue-sub" id="heroSub">2.0 hs vistas • Cap. 5 / 24</div>
+      </div>
+      <button class="play-pill" onclick="quickPlusOne()">▶ +1 Cap</button>
+    </div>
+
+    <!-- Solicitud de Dúo -->
+    <div class="invite-box" id="inviteBanner">
+      <div style="font-size:0.85rem;line-height:1.35;">
+        🌙 <b>Luna</b> te envió una solicitud para ver juntos <b>Dandadan</b> y subir su racha 🔥
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-pink" onclick="acceptInvite()">Aceptar Dúo 🔥</button>
+        <button class="btn btn-soft" onclick="document.getElementById('inviteBanner').style.display='none'">Luego</button>
+      </div>
+    </div>
+
+    <!-- Amigos en vivo -->
+    <div style="font-size:0.82rem;font-weight:800;color:var(--muted);padding-left:4px;">AMIGOS EN VIVO</div>
+    <div class="live-row">
+      <div class="friend-pill">
+        <div style="font-weight:800;font-size:0.84rem;"><span class="dot"></span>🌙 Luna</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:3px;">Viendo Jujutsu Kaisen • Cap. 14</div>
+      </div>
+      <div class="friend-pill">
+        <div style="font-weight:800;font-size:0.84rem;"><span class="dot"></span>🔥 Mateo</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:3px;">Terminó Solo Leveling (+5 hs)</div>
+      </div>
+      <div class="friend-pill">
+        <div style="font-weight:800;font-size:0.84rem;"><span class="dot" style="background:#fbbf24;box-shadow:none"></span>⚡ Kenji</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:3px;">Racha de 21 días activa</div>
+      </div>
+    </div>
+
+    <!-- Lista limpia estilo tarjetas modernas -->
+    <div style="font-size:0.82rem;font-weight:800;color:var(--muted);padding-left:4px;">TU LISTA ACTIVA</div>
+    <div id="homeList" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </section>
+
+  <!-- PANTALLA 2: SALA DE DÚO (CHAT + RACHA + EMOJIS) -->
+  <section class="screen" id="scr-duo">
+    <div class="glass-card" style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-weight:900;font-size:1.05rem;">🌙 Dúo con Luna</div>
+        <div style="font-size:0.76rem;color:var(--green);font-weight:700;">● Sincronizados en vivo</div>
+      </div>
+      <div style="background:rgba(244,114,182,0.2);border:1px solid var(--pink);padding:7px 13px;border-radius:999px;font-weight:900;color:#fbcfe8;font-size:0.9rem;">
+        🔥 <span id="duoStreak">1</span> días
+      </div>
+    </div>
+
+    <div class="glass-card" style="display:flex;flex-direction:column;gap:11px;">
+      <div style="font-size:0.82rem;font-weight:800;color:var(--muted);">CHAT ANTI-SPOILERS DEL DÚO</div>
+      <div class="chat-box" id="chatBox">
+        <div class="msg them"><small>🌙 Luna</small>Che ya arranqué el cap 1, avisame cuando entres así no perdemos la racha 🔥</div>
+      </div>
+      <div class="emoji-bar">
+        <button class="emoji-btn" onclick="sendEmoji('🔥')">🔥</button>
+        <button class="emoji-btn" onclick="sendEmoji('😭')">😭</button>
+        <button class="emoji-btn" onclick="sendEmoji('🤯')">🤯</button>
+        <button class="emoji-btn" onclick="sendEmoji('💀')">💀</button>
+        <button class="emoji-btn" onclick="sendEmoji('💖')">💖</button>
+      </div>
+      <div class="input-row">
+        <input type="text" id="chatInput" placeholder="Mandá un mensaje al dúo..." onkeypress="if(event.key==='Enter') sendMsg()" />
+        <button class="btn btn-pink" style="flex:0" onclick="sendMsg()">Enviar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 3: EXPLORAR (BUSCADOR ANILIST HD ARREGLADO) -->
+  <section class="screen" id="scr-search">
+    <div class="glass-card" style="display:flex;flex-direction:column;gap:12px;">
+      <div style="font-weight:900;font-size:1rem;">🔍 Explorar Animes (Catálogo HD)</div>
+      <div class="input-row">
+        <input type="text" id="searchInput" placeholder="Ej: Naruto, Bleach, Dandadan..." onkeypress="if(event.key==='Enter') searchAnime()" />
+        <button class="btn btn-pink" style="flex:0" onclick="searchAnime()">Buscar</button>
+      </div>
+      <div id="searchResults" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:0.78rem;color:var(--muted);">Escribí el nombre de cualquier anime arriba para agregarlo con su portada oficial y duración real.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 4: PERFIL & ESTADÍSTICAS -->
+  <section class="screen" id="scr-profile">
+    <div class="glass-card" style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;">
+      <div style="width:68px;height:68px;border-radius:22px;background:linear-gradient(135deg,var(--pink),var(--violet));display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:900;">⚡</div>
+      <div>
+        <div style="font-weight:900;font-size:1.15rem;" id="profileName">Lucas • Nakama</div>
+        <div style="font-size:0.78rem;color:var(--pink);font-weight:800;margin-top:2px;" id="rankBadge">RANGO: GENIN</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;">
+        <div style="background:var(--glass);padding:11px 6px;border-radius:16px;">
+          <div style="font-size:1.25rem;font-weight:900;" id="statHours">0.0</div>
+          <div style="font-size:0.7rem;color:var(--muted);">Horas</div>
+        </div>
+        <div style="background:var(--glass);padding:11px 6px;border-radius:16px;">
+          <div style="font-size:1.25rem;font-weight:900;" id="statEps">0</div>
+          <div style="font-size:0.7rem;color:var(--muted);">Capítulos</div>
+        </div>
+        <div style="background:var(--glass);padding:11px 6px;border-radius:16px;">
+          <div style="font-size:1.25rem;font-weight:900;" id="statDays">0.0</div>
+          <div style="font-size:0.7rem;color:var(--muted);">Días</div>
+        </div>
+      </div>
+      <button class="btn btn-pink" style="width:100%;" onclick="openShareCard()">📸 Generar Tarjeta para TikTok</button>
+    </div>
+  </section>
+</main>
+
+<!-- Floating Dock Inferior -->
+<div class="dock-wrap">
+  <div class="dock">
+    <button class="dock-btn active" id="nav-home" onclick="switchTab('home')"><span class="dock-ico">🏠</span>Inicio</button>
+    <button class="dock-btn" id="nav-duo" onclick="switchTab('duo')"><span class="dock-ico">🔥</span>Dúo</button>
+    <button class="dock-btn" id="nav-search" onclick="switchTab('search')"><span class="dock-ico">🔍</span>Explorar</button>
+    <button class="dock-btn" id="nav-profile" onclick="switchTab('profile')"><span class="dock-ico">👤</span>Perfil</button>
+  </div>
+</div>
+
+<!-- Modal Tarjeta TikTok -->
+<div class="modal-bg" id="shareModal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="poster-card">
+    <div style="font-weight:900;font-size:1.3rem;color:var(--pink);">⚡ NazamaZynck</div>
+    <div style="font-size:0.78rem;color:var(--muted);letter-spacing:1px;">MI HISTORIAL OTAKU EN VIVO</div>
+    <div style="font-size:2.7rem;font-weight:900;" id="cardHours">0.0 hs</div>
+    <div style="background:rgba(244,114,182,0.18);border:1px solid var(--pink);padding:8px;border-radius:15px;font-weight:800;color:#fbcfe8;" id="cardStreak">🔥 Racha en Dúo: 1 día</div>
+    <div style="font-size:0.85rem;color:var(--violet);font-weight:800;" id="cardRank">RANGO: GENIN</div>
+    <button class="btn btn-pink" onclick="copyInviteLink()">🔗 Copiar link para invitar amigo</button>
+    <button class="btn btn-soft" onclick="document.getElementById('shareModal').classList.remove('open')">Cerrar</button>
+  </div>
+</div>
+
+<script>
+  let state = JSON.parse(localStorage.getItem('nazamazynck_v2')) || {
+    streak: 1,
+    lastDate: new Date().toDateString(),
+    theme: 'pink-violet',
+    animes: [
+      { id: 113415, title: "Jujutsu Kaisen", episodes: 24, watched: 5, duration: 24, image: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-bbBWj4pEFseh.jpg" },
+      { id: 151807, title: "Solo Leveling", episodes: 12, watched: 8, duration: 24, image: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx151807-m1gX3iwfIsLu.png" }
+    ]
+  };
+
+  function save() {
+    localStorage.setItem('nazamazynck_v2', JSON.stringify(state));
+    render();
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('scr-' + tab).classList.add('active');
+    document.getElementById('nav-' + tab).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleTheme() {
+    if (state.theme === 'pink-violet') {
+      document.body.classList.add('theme-sunset');
+      state.theme = 'sunset';
+    } else {
+      document.body.classList.remove('theme-sunset');
+      state.theme = 'pink-violet';
+    }
+    save();
+  }
+
+  function render() {
+    if (state.theme === 'sunset') document.body.classList.add('theme-sunset');
+
+    let totalMins = 0, totalEps = 0;
+    state.animes.forEach(a => {
+      totalEps += a.watched;
+      totalMins += a.watched * (a.duration || 24);
+    });
+    const hours = (totalMins / 60).toFixed(1);
+    const days = (totalMins / 1440).toFixed(1);
+
+    document.getElementById('statHours').innerText = hours;
+    document.getElementById('statEps').innerText = totalEps;
+    document.getElementById('statDays').innerText = days;
+    document.getElementById('duoStreak').innerText = state.streak;
+
+    let rank = "GENIN";
+    if (hours >= 500) rank = "REY PIRATA 👑";
+    else if (hours >= 200) rank = "HOKAGE 🔥";
+    else if (hours >= 50) rank = "JONIN ⚡";
+    else if (hours >= 10) rank = "CHUNIN 🗡️";
+    document.getElementById('rankBadge').innerText = "RANGO: " + rank;
+
+    // Hero Continue Card
+    if (state.animes.length > 0) {
+      const top = state.animes[0];
+      document.getElementById('heroTitle').innerText = top.title;
+      document.getElementById('heroSub').innerText = `${((top.watched*(top.duration||24))/60).toFixed(1)} hs vistas • Cap. ${top.watched} / ${top.episodes || '?'}`;
+      document.getElementById('heroPoster').innerHTML = top.image ? `<img src="${top.image}" alt="">` : top.title.slice(0,2).toUpperCase();
+    }
+
+    // List
+    const listEl = document.getElementById('homeList');
+    listEl.innerHTML = state.animes.map((a, idx) => {
+      const hrs = ((a.watched * (a.duration || 24)) / 60).toFixed(1);
+      const imgTag = a.image ? `<img src="${a.image}" alt="">` : a.title.slice(0,2).toUpperCase();
+      return `
+        <div class="anime-item">
+          <div class="mini-poster">${imgTag}</div>
+          <div class="item-mid">
+            <div class="item-name">${a.title}</div>
+            <div class="item-status">● Sincronizado • Cap. ${a.watched}/${a.episodes || '?'}</div>
+          </div>
+          <div class="item-right">
+            <span class="time-pill">🕒 ${hrs} hs</span>
+            <div style="display:flex;gap:4px;">
+              <button class="mini-act" onclick="addEp(${idx}, 1)">+1</button>
+              <button class="mini-act" style="background:rgba(255,255,255,0.08);border:none;" onclick="inviteToWatch('${a.title.replace(/'/g,"")}')">Dúo</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function quickPlusOne() {
+    if (state.animes.length > 0) addEp(0, 1);
+  }
+
+  function addEp(idx, delta) {
+    const a = state.animes[idx];
+    a.watched = Math.max(0, a.watched + delta);
+    if (a.episodes && a.watched > a.episodes) a.watched = a.episodes;
+    if (delta > 0) {
+      spawnEmoji('💖');
+      const today = new Date().toDateString();
+      if (state.lastDate !== today) {
+        state.streak += 1;
+        state.lastDate = today;
+      }
+      addChatMessage("Vos", `Vi el Cap. ${a.watched} de ${a.title} 🔥`, true);
+    }
+    save();
+  }
+
+  // AniList GraphQL Search (rápido, sin bloqueos y con portadas HD)
+  async function searchAnime() {
+    const q = document.getElementById('searchInput').value.trim();
+    if (!q) return;
+    const resEl = document.getElementById('searchResults');
+    resEl.innerHTML = `<div style="color:var(--muted);font-size:0.82rem;">Buscando en AniList...</div>`;
+
+    const query = `
+      query ($search: String) {
+        Page(perPage: 6) {
+          media(search: $search, type: ANIME) {
+            id
+            title { romaji english }
+            episodes
+            duration
+            coverImage { medium }
+          }
+        }
+      }
+    `;
+
+    try {
+      const url = ['https://', 'graphql.anilist.co'].join('');
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ query, variables: { search: q } })
+      });
+      const json = await r.json();
+      const items = json.data.Page.media || [];
+      if (items.length === 0) {
+        resEl.innerHTML = `<div style="color:var(--muted);font-size:0.82rem;">No encontramos resultados con ese nombre.</div>`;
+        return;
+      }
+      resEl.innerHTML = items.map(item => {
+        const title = (item.title.english || item.title.romaji || 'Anime').replace(/'/g, "");
+        const eps = item.episodes || 24;
+        const mins = item.duration || 24;
+        const img = item.coverImage?.medium || '';
+        return `
+          <div class="anime-item">
+            <div class="mini-poster">${img ? `<img src="${img}" alt="">` : title.slice(0,2)}</div>
+            <div class="item-mid">
+              <div class="item-name">${title}</div>
+              <div style="font-size:0.74rem;color:var(--muted);">${eps} caps • ~${mins} min</div>
+            </div>
+            <button class="mini-act" onclick="addAnime(${item.id}, '${title}', ${eps}, ${mins}, '${img}')">+ Agregar</button>
+          </div>
+        `;
+      }).join('');
+    } catch (e) {
+      resEl.innerHTML = `<div style="color:#fda4af;font-size:0.82rem;">No se pudo conectar ahora. Revisá tu señal e intentá de nuevo.</div>`;
+    }
+  }
+
+  function addAnime(id, title, episodes, duration, image) {
+    if (!state.animes.some(a => a.id === id)) {
+      state.animes.unshift({ id, title, episodes, watched: 1, duration, image });
+      spawnEmoji('⚡');
+      save();
+    }
+    switchTab('home');
+  }
+
+  function acceptInvite() {
+    document.getElementById('inviteBanner').style.display = 'none';
+    state.streak += 1;
+    addAnime(171018, "Dandadan", 12, 24, "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx171018-2ldjt5dvbohE.jpg");
+    addChatMessage("Sistema", "🔥 ¡Aceptaste la solicitud de Luna! Ya están viendo Dandadan en dúo.", false);
+    spawnEmoji('🔥');
+    save();
+  }
+
+  function inviteToWatch(title) {
+    addChatMessage("Vos", `💌 Te invité a ver juntos: ${title}`, true);
+    spawnEmoji('💖');
+    switchTab('duo');
+  }
+
+  function sendMsg() {
+    const inp = document.getElementById('chatInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    addChatMessage("Vos", txt, true);
+    inp.value = '';
+    setTimeout(() => {
+      const replies = ["¡Mal! Ese capítulo estuvo increíble 🤯", "No me hagas spoiler que ya entro 👀", "¡Sumamos racha hoy sí o sí! 🔥"];
+      addChatMessage("🌙 Luna", replies[Math.floor(Math.random() * replies.length)], false);
+    }, 850);
+  }
+
+  function addChatMessage(sender, text, isMe) {
+    const box = document.getElementById('chatBox');
+    const div = document.createElement('div');
+    div.className = 'msg ' + (isMe ? 'me' : 'them');
+    div.innerHTML = `<small>${sender}</small>${text}`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendEmoji(em) {
+    for (let i = 0; i < 6; i++) setTimeout(() => spawnEmoji(em), i * 90);
+    addChatMessage("Vos", em, true);
+  }
+
+  function spawnEmoji(em) {
+    const el = document.createElement('div');
+    el.className = 'floating-emoji';
+    el.innerText = em;
+    el.style.left = (15 + Math.random() * 70) + 'vw';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1800);
+  }
+
+  function openShareCard() {
+    document.getElementById('cardHours').innerText = document.getElementById('statHours').innerText + " hs";
+    document.getElementById('cardStreak').innerText = "🔥 Racha en Dúo: " + state.streak + " días con Luna";
+    document.getElementById('cardRank').innerText = document.getElementById('rankBadge').innerText;
+    document.getElementById('shareModal').classList.add('open');
+  }
+
+  function copyInviteLink() {
+    navigator.clipboard?.writeText(window.location.href);
+    alert("¡Link copiado! Mandalo por WhatsApp o ponelo en tu TikTok 🔥");
+  }
+
+  render();
+</script>
+</body>
+</html>
